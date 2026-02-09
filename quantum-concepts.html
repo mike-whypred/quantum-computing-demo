@@ -1,0 +1,2996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Computing Fundamentals</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #030308;
+            --bg-surface: #0a0a14;
+            --bg-card: #12121f;
+            --accent-cyan: #00f5ff;
+            --accent-magenta: #ff00ff;
+            --accent-gold: #ffd700;
+            --accent-violet: #8b5cf6;
+            --text-primary: #f0f0ff;
+            --text-secondary: #8888aa;
+            --glow-cyan: 0 0 30px rgba(0, 245, 255, 0.5);
+            --glow-magenta: 0 0 30px rgba(255, 0, 255, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Cosmic Background */
+        .cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 245, 255, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 0, 255, 0.04) 0%, transparent 70%),
+                var(--bg-deep);
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.5), transparent),
+                radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 160px 120px, rgba(255,255,255,0.7), transparent),
+                radial-gradient(1px 1px at 230px 80px, rgba(255,255,255,0.4), transparent),
+                radial-gradient(2px 2px at 300px 200px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(1px 1px at 380px 150px, rgba(255,255,255,0.5), transparent);
+            background-repeat: repeat;
+            background-size: 400px 300px;
+            animation: twinkle 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(3,3,8,0.95), transparent);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 400;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-cyan);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-cyan);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.75rem;
+            min-width: 150px;
+            z-index: 200;
+        }
+
+        .nav-dropdown:hover .nav-dropdown-content {
+            display: block;
+        }
+
+        .nav-dropdown-content a {
+            display: block;
+            padding: 0.5rem 1rem;
+            white-space: nowrap;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-cyan) 50%, var(--accent-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: heroGlow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroGlow {
+            0% { filter: drop-shadow(0 0 20px rgba(0, 245, 255, 0.3)); }
+            100% { filter: drop-shadow(0 0 40px rgba(255, 0, 255, 0.3)); }
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-visual {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            opacity: 0.6;
+        }
+
+        #heroCanvas {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            opacity: 0.7;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent-cyan);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* Section Styles */
+        section {
+            padding: 8rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: linear-gradient(135deg, rgba(18, 18, 31, 0.8), rgba(10, 10, 20, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 2.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 245, 255, 0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), var(--glow-cyan);
+        }
+
+        /* Classical Bits Section */
+        .bits-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .bits-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .bit-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .bit-card p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .classical-bit-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .bit-display {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .bit-box {
+            width: 80px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bit-box.off {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: var(--text-secondary);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bit-box.on {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+            color: var(--bg-deep);
+            border: 2px solid var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .bit-box:hover {
+            transform: scale(1.05);
+        }
+
+        .bit-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            background: rgba(255, 215, 0, 0.1);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        /* Qubit Section */
+        .qubit-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        #blochSphere {
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(139, 92, 246, 0.2), transparent 70%);
+        }
+
+        .qubit-state {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            color: var(--accent-magenta);
+            background: rgba(255, 0, 255, 0.1);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            text-align: center;
+        }
+
+        .qubit-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .qubit-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            padding: 0.75rem 1.5rem;
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            background: rgba(0, 245, 255, 0.1);
+            color: var(--accent-cyan);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qubit-btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-deep);
+            box-shadow: var(--glow-cyan);
+        }
+
+        /* Superposition Section */
+        #superposition {
+            background: linear-gradient(to bottom, transparent, rgba(139, 92, 246, 0.03), transparent);
+        }
+
+        .superposition-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        #waveCanvas {
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .probability-bars {
+            display: flex;
+            gap: 3rem;
+            align-items: flex-end;
+        }
+
+        .prob-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .prob-bar-wrapper {
+            width: 60px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prob-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            border-radius: 8px;
+            transition: height 0.5s ease;
+        }
+
+        .prob-bar.zero {
+            background: linear-gradient(to top, var(--accent-cyan), rgba(0, 245, 255, 0.3));
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+        }
+
+        .prob-bar.one {
+            background: linear-gradient(to top, var(--accent-magenta), rgba(255, 0, 255, 0.3));
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+
+        .prob-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .prob-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .superposition-slider {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .superposition-slider label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .superposition-slider input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, var(--accent-cyan), var(--accent-magenta));
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .superposition-slider input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+        }
+
+        /* Quantum Gates Section */
+        .gates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .gate-card {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .gate-visual {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gate-symbol {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .gate-symbol.hadamard {
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(139, 92, 246, 0.2));
+            border: 2px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .gate-symbol.pauli-x {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(255, 100, 100, 0.2));
+            border: 2px solid var(--accent-magenta);
+            color: var(--accent-magenta);
+        }
+
+        .gate-symbol.pauli-z {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 150, 0, 0.2));
+            border: 2px solid var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .gate-symbol.cnot {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(0, 245, 255, 0.2));
+            border: 2px solid var(--accent-violet);
+            color: var(--accent-violet);
+        }
+
+        .gate-symbol:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 0 30px currentColor;
+        }
+
+        .gate-orbit {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: orbit 10s linear infinite;
+        }
+
+        @keyframes orbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .gate-card h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .gate-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .gate-demo {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .gate-demo h4 {
+            margin-bottom: 1.5rem;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .gate-circuit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .circuit-wire {
+            width: 60px;
+            height: 2px;
+            background: var(--text-secondary);
+        }
+
+        .circuit-state {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            min-width: 80px;
+        }
+
+        .circuit-state.input {
+            background: rgba(0, 245, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .circuit-state.output {
+            background: rgba(255, 0, 255, 0.1);
+            border: 1px solid var(--accent-magenta);
+            color: var(--accent-magenta);
+        }
+
+        .circuit-gate {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            background: rgba(139, 92, 246, 0.2);
+            border: 2px solid var(--accent-violet);
+            color: var(--accent-violet);
+            border-radius: 8px;
+        }
+
+        /* Entanglement Section */
+        #entanglement {
+            background: linear-gradient(to bottom, transparent, rgba(255, 0, 255, 0.03), transparent);
+        }
+
+        .entanglement-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        #entanglementCanvas {
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .entangled-qubits {
+            display: flex;
+            gap: 6rem;
+            align-items: center;
+            position: relative;
+        }
+
+        .entangled-qubit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .qubit-sphere {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .qubit-sphere.qubit-a {
+            background: radial-gradient(circle at 30% 30%, var(--accent-cyan), rgba(0, 245, 255, 0.3));
+            box-shadow: 0 0 40px rgba(0, 245, 255, 0.5);
+        }
+
+        .qubit-sphere.qubit-b {
+            background: radial-gradient(circle at 30% 30%, var(--accent-magenta), rgba(255, 0, 255, 0.3));
+            box-shadow: 0 0 40px rgba(255, 0, 255, 0.5);
+        }
+
+        .qubit-sphere::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            animation: spin 8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .qubit-sphere:hover {
+            transform: scale(1.1);
+        }
+
+        .qubit-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .entanglement-link {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(to right, var(--accent-cyan), var(--accent-magenta));
+            opacity: 0.5;
+        }
+
+        .entanglement-link::before,
+        .entanglement-link::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .entanglement-link::before {
+            left: 0;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .entanglement-link::after {
+            right: 0;
+            background: var(--accent-magenta);
+            box-shadow: 0 0 10px var(--accent-magenta);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateY(-50%) scale(1); opacity: 1; }
+            50% { transform: translateY(-50%) scale(1.5); opacity: 0.5; }
+        }
+
+        .entanglement-info {
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .entanglement-info p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .measure-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            padding: 1rem 2rem;
+            border: none;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            color: var(--bg-deep);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .measure-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+        }
+
+        /* Interference Section */
+        .interference-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        #interferenceCanvas {
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .interference-controls {
+            display: flex;
+            gap: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .control-group input[type="range"] {
+            width: 200px;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            box-shadow: 0 0 10px var(--accent-gold);
+            cursor: pointer;
+        }
+
+        /* RSA Section */
+        #rsa {
+            background: linear-gradient(to bottom, transparent, rgba(255, 100, 100, 0.03), transparent);
+        }
+
+        .rsa-demo {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+        }
+
+        .rsa-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .rsa-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .prime-input-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .prime-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .prime-box label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .prime-box input {
+            width: 80px;
+            padding: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            text-align: center;
+            background: rgba(255, 100, 100, 0.1);
+            border: 2px solid rgba(255, 100, 100, 0.3);
+            border-radius: 8px;
+            color: #ff6b6b;
+            outline: none;
+        }
+
+        .prime-box input:focus {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 100, 100, 0.3);
+        }
+
+        .rsa-result {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+        }
+
+        .rsa-result h4 {
+            font-family: 'Syne', sans-serif;
+            margin-bottom: 1rem;
+            color: var(--accent-gold);
+        }
+
+        .rsa-keys {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .key-display {
+            padding: 1rem 1.5rem;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+        }
+
+        .key-display.public {
+            background: rgba(0, 245, 255, 0.1);
+            border-color: rgba(0, 245, 255, 0.3);
+        }
+
+        .key-display.private {
+            background: rgba(255, 0, 255, 0.1);
+            border-color: rgba(255, 0, 255, 0.3);
+        }
+
+        .key-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+        }
+
+        .key-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+        }
+
+        .factoring-race {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+        }
+
+        .race-header {
+            text-align: center;
+        }
+
+        .race-header h4 {
+            font-family: 'Syne', sans-serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .race-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+        }
+
+        .race-tracks {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .race-track {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .track-label {
+            width: 100px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .track-bar {
+            flex: 1;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .track-progress {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 0.1s linear;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .track-progress.classical {
+            background: linear-gradient(90deg, rgba(255, 100, 100, 0.3), rgba(255, 100, 100, 0.8));
+        }
+
+        .track-progress.quantum {
+            background: linear-gradient(90deg, rgba(0, 245, 255, 0.3), rgba(0, 245, 255, 0.8));
+        }
+
+        .race-btn {
+            align-self: center;
+        }
+
+        /* Shor's Algorithm */
+        #shor {
+            background: linear-gradient(to bottom, transparent, rgba(0, 200, 255, 0.03), transparent);
+        }
+
+        .shor-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        #shorCanvas {
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .shor-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .shor-step {
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(0, 245, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .shor-step.active {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.2);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            background: rgba(0, 245, 255, 0.2);
+            border-radius: 50%;
+            color: var(--accent-cyan);
+        }
+
+        .shor-step h5 {
+            font-family: 'Syne', sans-serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .shor-step p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Grover's Algorithm */
+        #grover {
+            background: linear-gradient(to bottom, transparent, rgba(255, 215, 0, 0.03), transparent);
+        }
+
+        .grover-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        #groverCanvas {
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .grover-controls {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .grover-info {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .grover-stat {
+            text-align: center;
+            padding: 1rem 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+        }
+
+        .grover-stat .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .grover-stat .label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+        }
+
+        .search-cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .search-cell.checking {
+            background: rgba(139, 92, 246, 0.3);
+            border: 1px solid var(--accent-violet);
+        }
+
+        .search-cell.found {
+            background: rgba(255, 215, 0, 0.5);
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            transform: scale(1.1);
+        }
+
+        .search-cell.amplified {
+            background: rgba(0, 245, 255, 0.2);
+        }
+
+        /* Quantum ML Section */
+        #quantum-ml {
+            background: linear-gradient(to bottom, transparent, rgba(139, 92, 246, 0.05), transparent);
+        }
+
+        .qml-demo {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+        }
+
+        .qml-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .qml-card {
+            padding: 2rem;
+        }
+
+        .qml-card h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .qml-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 1.2rem;
+        }
+
+        .qml-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        #qnnCanvas, #kernelCanvas {
+            width: 100%;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .speedup-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .speedup-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .speedup-label {
+            width: 120px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .speedup-bar-container {
+            flex: 1;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .speedup-bar {
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--bg-deep);
+            font-weight: 600;
+        }
+
+        .speedup-bar.classical {
+            background: linear-gradient(90deg, rgba(255, 100, 100, 0.6), rgba(255, 100, 100, 0.9));
+        }
+
+        .speedup-bar.quantum {
+            background: linear-gradient(90deg, rgba(0, 245, 255, 0.6), rgba(0, 245, 255, 0.9));
+        }
+
+        .qml-visualization {
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .qml-visualization h4 {
+            font-family: 'Syne', sans-serif;
+            margin-bottom: 1.5rem;
+        }
+
+        #variationalCanvas {
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        footer p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        footer .logo {
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            section {
+                padding: 4rem 1rem;
+            }
+
+            .entangled-qubits {
+                gap: 3rem;
+            }
+
+            .entanglement-link {
+                width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-bg"></div>
+    <div class="stars"></div>
+
+    <nav>
+        <div class="logo">QUANTUM</div>
+        <ul class="nav-links">
+            <li><a href="#classical">Bits</a></li>
+            <li><a href="#superposition">Superposition</a></li>
+            <li><a href="#gates">Gates</a></li>
+            <li><a href="#entanglement">Entanglement</a></li>
+            <li><a href="#rsa">RSA</a></li>
+            <li><a href="#shor">Shor</a></li>
+            <li><a href="#grover">Grover</a></li>
+            <li><a href="#quantum-ml">QML</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <canvas id="heroCanvas" width="600" height="600"></canvas>
+        <div class="hero-content">
+            <h1>Quantum Computing Fundamentals</h1>
+            <p>Explore the fascinating world of quantum mechanics through interactive visualizations. Discover how qubits, superposition, and entanglement power the future of computation.</p>
+        </div>
+        <div class="scroll-indicator">
+            <span>Scroll to explore</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M19 12l-7 7-7-7"/>
+            </svg>
+        </div>
+    </section>
+
+    <section id="classical">
+        <div class="section-header fade-in">
+            <span class="section-label">Foundation</span>
+            <h2 class="section-title">Classical Bits vs Qubits</h2>
+            <p class="section-desc">Classical computers use bits that exist as either 0 or 1. Quantum computers use qubits that can exist in multiple states simultaneously.</p>
+        </div>
+
+        <div class="bits-comparison">
+            <div class="card bit-card fade-in">
+                <h3>Classical Bits</h3>
+                <p>Click each bit to toggle between 0 and 1. Classical bits can only be in one definite state at a time.</p>
+                <div class="classical-bit-demo">
+                    <div class="bit-display">
+                        <div class="bit-box off" data-value="0" onclick="toggleBit(this)">0</div>
+                        <div class="bit-box off" data-value="0" onclick="toggleBit(this)">0</div>
+                        <div class="bit-box on" data-value="1" onclick="toggleBit(this)">1</div>
+                        <div class="bit-box off" data-value="0" onclick="toggleBit(this)">0</div>
+                    </div>
+                    <div class="bit-value">Decimal: <span id="binaryValue">4</span></div>
+                </div>
+            </div>
+
+            <div class="card bit-card fade-in">
+                <h3>Quantum Qubits</h3>
+                <p>A qubit can exist in superposition—a combination of |0⟩ and |1⟩ states until measured. Drag to rotate the Bloch sphere.</p>
+                <div class="qubit-demo">
+                    <canvas id="blochSphere" width="250" height="250"></canvas>
+                    <div class="qubit-state">|ψ⟩ = <span id="qubitState">0.71|0⟩ + 0.71|1⟩</span></div>
+                    <div class="qubit-controls">
+                        <button class="qubit-btn" onclick="setQubitState('zero')">|0⟩</button>
+                        <button class="qubit-btn" onclick="setQubitState('one')">|1⟩</button>
+                        <button class="qubit-btn" onclick="setQubitState('plus')">|+⟩</button>
+                        <button class="qubit-btn" onclick="setQubitState('minus')">|−⟩</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="superposition">
+        <div class="section-header fade-in">
+            <span class="section-label">Principle 01</span>
+            <h2 class="section-title">Superposition</h2>
+            <p class="section-desc">A qubit in superposition exists as a probability wave—both 0 and 1 simultaneously—until measured, when it collapses to a definite state.</p>
+        </div>
+
+        <div class="card superposition-demo fade-in">
+            <canvas id="waveCanvas" width="700" height="200"></canvas>
+
+            <div class="probability-bars">
+                <div class="prob-container">
+                    <div class="prob-bar-wrapper">
+                        <div class="prob-bar zero" id="probZero" style="height: 50%;"></div>
+                    </div>
+                    <span class="prob-label">|0⟩</span>
+                    <span class="prob-value" id="probZeroVal">50%</span>
+                </div>
+                <div class="prob-container">
+                    <div class="prob-bar-wrapper">
+                        <div class="prob-bar one" id="probOne" style="height: 50%;"></div>
+                    </div>
+                    <span class="prob-label">|1⟩</span>
+                    <span class="prob-value" id="probOneVal">50%</span>
+                </div>
+            </div>
+
+            <div class="superposition-slider">
+                <label>Adjust Superposition State</label>
+                <input type="range" min="0" max="100" value="50" id="superpositionSlider" oninput="updateSuperposition(this.value)">
+            </div>
+
+            <button class="measure-btn" onclick="measureSuperposition()" style="margin-top: 1.5rem;">⚡ Measure Qubit</button>
+        </div>
+    </section>
+
+    <section id="gates">
+        <div class="section-header fade-in">
+            <span class="section-label">Operations</span>
+            <h2 class="section-title">Quantum Gates</h2>
+            <p class="section-desc">Quantum gates manipulate qubits by rotating their state on the Bloch sphere. They are the building blocks of quantum algorithms.</p>
+        </div>
+
+        <div class="gates-grid">
+            <div class="card gate-card fade-in">
+                <div class="gate-visual">
+                    <div class="gate-orbit"></div>
+                    <div class="gate-symbol hadamard" onclick="applyGate('H')">H</div>
+                </div>
+                <h4>Hadamard Gate</h4>
+                <p>Creates superposition. Transforms |0⟩ to |+⟩ and |1⟩ to |−⟩. Essential for quantum parallelism.</p>
+            </div>
+
+            <div class="card gate-card fade-in">
+                <div class="gate-visual">
+                    <div class="gate-orbit" style="animation-direction: reverse;"></div>
+                    <div class="gate-symbol pauli-x" onclick="applyGate('X')">X</div>
+                </div>
+                <h4>Pauli-X Gate</h4>
+                <p>Quantum NOT gate. Flips |0⟩ to |1⟩ and vice versa. Rotates 180° around the X-axis.</p>
+            </div>
+
+            <div class="card gate-card fade-in">
+                <div class="gate-visual">
+                    <div class="gate-orbit"></div>
+                    <div class="gate-symbol pauli-z" onclick="applyGate('Z')">Z</div>
+                </div>
+                <h4>Pauli-Z Gate</h4>
+                <p>Phase flip gate. Leaves |0⟩ unchanged but flips |1⟩ to −|1⟩. Rotates 180° around the Z-axis.</p>
+            </div>
+
+            <div class="card gate-card fade-in">
+                <div class="gate-visual">
+                    <div class="gate-orbit" style="animation-duration: 15s;"></div>
+                    <div class="gate-symbol cnot" onclick="applyGate('CNOT')">⊕</div>
+                </div>
+                <h4>CNOT Gate</h4>
+                <p>Controlled-NOT. Two-qubit gate that entangles qubits. Flips target if control is |1⟩.</p>
+            </div>
+        </div>
+
+        <div class="card gate-demo fade-in">
+            <h4>Interactive Gate Circuit</h4>
+            <div class="gate-circuit">
+                <div class="circuit-state input" id="gateInput">|0⟩</div>
+                <div class="circuit-wire"></div>
+                <div class="circuit-gate" id="activeGate">H</div>
+                <div class="circuit-wire"></div>
+                <div class="circuit-state output" id="gateOutput">|+⟩</div>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Click any gate above to see its effect on a qubit</p>
+        </div>
+    </section>
+
+    <section id="entanglement">
+        <div class="section-header fade-in">
+            <span class="section-label">Principle 02</span>
+            <h2 class="section-title">Quantum Entanglement</h2>
+            <p class="section-desc">Entangled qubits share a quantum connection. Measuring one instantly determines the state of the other, regardless of distance.</p>
+        </div>
+
+        <div class="card entanglement-demo fade-in">
+            <canvas id="entanglementCanvas" width="600" height="200"></canvas>
+
+            <div class="entangled-qubits">
+                <div class="entangled-qubit">
+                    <div class="qubit-sphere qubit-a" id="qubitA">?</div>
+                    <span class="qubit-label">Qubit A</span>
+                </div>
+                <div class="entanglement-link"></div>
+                <div class="entangled-qubit">
+                    <div class="qubit-sphere qubit-b" id="qubitB">?</div>
+                    <span class="qubit-label">Qubit B</span>
+                </div>
+            </div>
+
+            <div class="entanglement-info">
+                <p>These qubits are entangled in a Bell state: |Φ⁺⟩ = (|00⟩ + |11⟩)/√2</p>
+                <p>When measured, both will always show the same result—either both |0⟩ or both |1⟩.</p>
+                <button class="measure-btn" onclick="measureEntanglement()">⚡ Measure Entangled Pair</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="interference">
+        <div class="section-header fade-in">
+            <span class="section-label">Principle 03</span>
+            <h2 class="section-title">Quantum Interference</h2>
+            <p class="section-desc">Like waves in water, quantum probability amplitudes can interfere constructively or destructively, amplifying correct answers and canceling wrong ones.</p>
+        </div>
+
+        <div class="card interference-demo fade-in">
+            <canvas id="interferenceCanvas" width="700" height="300"></canvas>
+
+            <div class="interference-controls">
+                <div class="control-group">
+                    <label>Wave 1 Frequency</label>
+                    <input type="range" min="1" max="10" value="3" id="freq1" oninput="updateInterference()">
+                </div>
+                <div class="control-group">
+                    <label>Wave 2 Frequency</label>
+                    <input type="range" min="1" max="10" value="3" id="freq2" oninput="updateInterference()">
+                </div>
+                <div class="control-group">
+                    <label>Phase Difference</label>
+                    <input type="range" min="0" max="360" value="0" id="phase" oninput="updateInterference()">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="rsa">
+        <div class="section-header fade-in">
+            <span class="section-label">Cryptography</span>
+            <h2 class="section-title">RSA Encryption</h2>
+            <p class="section-desc">RSA security relies on the difficulty of factoring large numbers. What takes classical computers years, quantum computers can solve in moments.</p>
+        </div>
+
+        <div class="card rsa-demo fade-in">
+            <div class="rsa-grid">
+                <div>
+                    <h4 style="font-family: 'Syne', sans-serif; margin-bottom: 1rem; text-align: center;">Generate RSA Keys</h4>
+                    <p style="color: var(--text-secondary); text-align: center; margin-bottom: 1.5rem; font-size: 0.9rem;">Enter two prime numbers to generate public/private key pairs</p>
+                    <div class="prime-input-group">
+                        <div class="prime-box">
+                            <label>Prime p</label>
+                            <input type="number" id="primeP" value="61" min="2" max="997">
+                        </div>
+                        <span style="font-size: 1.5rem; color: var(--text-secondary);">×</span>
+                        <div class="prime-box">
+                            <label>Prime q</label>
+                            <input type="number" id="primeQ" value="53" min="2" max="997">
+                        </div>
+                        <button class="measure-btn" onclick="generateRSAKeys()" style="margin-left: 1rem;">Generate</button>
+                    </div>
+                    <div class="rsa-result" id="rsaResult" style="margin-top: 1.5rem;">
+                        <h4>Generated Keys</h4>
+                        <div class="rsa-keys">
+                            <div class="key-display public">
+                                <div class="key-label">Public Key (n, e)</div>
+                                <div class="key-value" id="publicKey">(3233, 17)</div>
+                            </div>
+                            <div class="key-display private">
+                                <div class="key-label">Private Key (n, d)</div>
+                                <div class="key-value" id="privateKey">(3233, 413)</div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary);">n = p × q = <span id="nValue">3233</span> | φ(n) = <span id="phiValue">3120</span></p>
+                    </div>
+                </div>
+
+                <div class="factoring-race">
+                    <div class="race-header">
+                        <h4>Factoring Race: Classical vs Quantum</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Watch how quantum computers factor numbers exponentially faster</p>
+                        <div class="race-number">N = <span id="raceNumber">3233</span></div>
+                    </div>
+                    <div class="race-tracks">
+                        <div class="race-track">
+                            <span class="track-label" style="color: #ff6b6b;">Classical</span>
+                            <div class="track-bar">
+                                <div class="track-progress classical" id="classicalProgress" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="race-track">
+                            <span class="track-label" style="color: var(--accent-cyan);">Quantum</span>
+                            <div class="track-bar">
+                                <div class="track-progress quantum" id="quantumProgress" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="measure-btn race-btn" onclick="startFactoringRace()">Start Race</button>
+                    <p id="raceResult" style="text-align: center; font-family: 'JetBrains Mono', monospace; color: var(--accent-gold); min-height: 1.5rem;"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="shor">
+        <div class="section-header fade-in">
+            <span class="section-label">Algorithm 01</span>
+            <h2 class="section-title">Shor's Algorithm</h2>
+            <p class="section-desc">Peter Shor's quantum algorithm finds prime factors exponentially faster than classical methods, threatening modern encryption.</p>
+        </div>
+
+        <div class="card shor-demo fade-in">
+            <canvas id="shorCanvas" width="700" height="250"></canvas>
+
+            <div class="shor-steps">
+                <div class="shor-step" id="shorStep1">
+                    <div class="step-number">1</div>
+                    <h5>Superposition</h5>
+                    <p>Create quantum superposition of all possible values</p>
+                </div>
+                <div class="shor-step" id="shorStep2">
+                    <div class="step-number">2</div>
+                    <h5>Modular Exponentiation</h5>
+                    <p>Compute aˣ mod N in parallel using quantum parallelism</p>
+                </div>
+                <div class="shor-step" id="shorStep3">
+                    <div class="step-number">3</div>
+                    <h5>Quantum Fourier Transform</h5>
+                    <p>Extract period r from the quantum state</p>
+                </div>
+                <div class="shor-step" id="shorStep4">
+                    <div class="step-number">4</div>
+                    <h5>Classical Post-Processing</h5>
+                    <p>Use period to find factors: gcd(aʳ/² ± 1, N)</p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 1rem;">
+                <button class="measure-btn" onclick="runShorAnimation()">Run Shor's Algorithm</button>
+            </div>
+
+            <div style="text-align: center; margin-top: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 12px;">
+                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Complexity Comparison</p>
+                <p style="font-family: 'JetBrains Mono', monospace;">
+                    <span style="color: #ff6b6b;">Classical: O(e^(n^(1/3)))</span>
+                    <span style="margin: 0 1rem; color: var(--text-secondary);">vs</span>
+                    <span style="color: var(--accent-cyan);">Quantum: O(n³)</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="grover">
+        <div class="section-header fade-in">
+            <span class="section-label">Algorithm 02</span>
+            <h2 class="section-title">Grover's Algorithm</h2>
+            <p class="section-desc">Grover's search algorithm provides quadratic speedup for unstructured search—finding a needle in a haystack in √N instead of N steps.</p>
+        </div>
+
+        <div class="card grover-demo fade-in">
+            <canvas id="groverCanvas" width="700" height="200"></canvas>
+
+            <div class="grover-info">
+                <div class="grover-stat">
+                    <div class="value" id="searchSpace">64</div>
+                    <div class="label">Search Space</div>
+                </div>
+                <div class="grover-stat">
+                    <div class="value" id="classicalSteps">32</div>
+                    <div class="label">Classical Avg</div>
+                </div>
+                <div class="grover-stat">
+                    <div class="value" id="quantumSteps">6</div>
+                    <div class="label">Quantum Steps</div>
+                </div>
+                <div class="grover-stat">
+                    <div class="value" id="currentIteration">0</div>
+                    <div class="label">Current Step</div>
+                </div>
+            </div>
+
+            <div class="search-grid" id="searchGrid"></div>
+
+            <div class="grover-controls">
+                <div class="control-group">
+                    <label>Database Size (2ⁿ)</label>
+                    <input type="range" min="3" max="7" value="6" id="groverSize" oninput="updateGroverSize(this.value)">
+                </div>
+                <button class="measure-btn" onclick="runGroverSearch()">Run Grover Search</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="quantum-ml">
+        <div class="section-header fade-in">
+            <span class="section-label">Applications</span>
+            <h2 class="section-title">Quantum Machine Learning</h2>
+            <p class="section-desc">Quantum computing enhances machine learning through faster optimization, kernel methods, and the ability to process exponentially large feature spaces.</p>
+        </div>
+
+        <div class="qml-demo">
+            <div class="qml-grid">
+                <div class="card qml-card fade-in">
+                    <h4>
+                        <span class="qml-icon" style="background: rgba(139, 92, 246, 0.2); color: var(--accent-violet);">⟨ψ|</span>
+                        Quantum Neural Networks
+                    </h4>
+                    <p>Parameterized quantum circuits act as trainable neural networks, encoding data in quantum states and learning through rotation angles.</p>
+                    <canvas id="qnnCanvas" width="280" height="180"></canvas>
+                </div>
+
+                <div class="card qml-card fade-in">
+                    <h4>
+                        <span class="qml-icon" style="background: rgba(0, 245, 255, 0.2); color: var(--accent-cyan);">⊗</span>
+                        Quantum Kernels
+                    </h4>
+                    <p>Quantum computers can compute kernel functions in exponentially large feature spaces, enabling better classification of complex data.</p>
+                    <canvas id="kernelCanvas" width="280" height="180"></canvas>
+                </div>
+
+                <div class="card qml-card fade-in">
+                    <h4>
+                        <span class="qml-icon" style="background: rgba(255, 215, 0, 0.2); color: var(--accent-gold);">⚡</span>
+                        Speedup Areas
+                    </h4>
+                    <p>Quantum advantages in ML include linear algebra operations, sampling, and optimization—key components of many algorithms.</p>
+                    <div class="speedup-bars">
+                        <div class="speedup-item">
+                            <span class="speedup-label">Matrix Inversion</span>
+                            <div class="speedup-bar-container">
+                                <div class="speedup-bar classical" style="width: 100%;">O(N³)</div>
+                                <div class="speedup-bar quantum" style="width: 30%;">O(log N)</div>
+                            </div>
+                        </div>
+                        <div class="speedup-item">
+                            <span class="speedup-label">PCA</span>
+                            <div class="speedup-bar-container">
+                                <div class="speedup-bar classical" style="width: 80%;">O(N²)</div>
+                                <div class="speedup-bar quantum" style="width: 25%;">O(N log N)</div>
+                            </div>
+                        </div>
+                        <div class="speedup-item">
+                            <span class="speedup-label">Sampling</span>
+                            <div class="speedup-bar-container">
+                                <div class="speedup-bar classical" style="width: 70%;">O(N)</div>
+                                <div class="speedup-bar quantum" style="width: 35%;">O(√N)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qml-visualization fade-in">
+                <h4>Variational Quantum Eigensolver (VQE) Optimization</h4>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Watch quantum-classical hybrid optimization find the minimum energy state</p>
+                <canvas id="variationalCanvas" width="700" height="250"></canvas>
+                <button class="measure-btn" onclick="runVQE()" style="margin-top: 1.5rem;">Run VQE Optimization</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="logo">QUANTUM</div>
+        <p>Exploring the quantum frontier, one qubit at a time.</p>
+    </footer>
+
+    <script>
+        // ===== HERO ANIMATION =====
+        const heroCanvas = document.getElementById('heroCanvas');
+        const heroCtx = heroCanvas.getContext('2d');
+        let heroParticles = [];
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * heroCanvas.width;
+                this.y = Math.random() * heroCanvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.hue = Math.random() > 0.5 ? 180 : 300; // Cyan or Magenta
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < 0 || this.x > heroCanvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > heroCanvas.height) this.speedY *= -1;
+            }
+
+            draw() {
+                heroCtx.beginPath();
+                heroCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                heroCtx.fillStyle = `hsla(${this.hue}, 100%, 60%, ${this.opacity})`;
+                heroCtx.fill();
+
+                // Glow effect
+                heroCtx.beginPath();
+                heroCtx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+                heroCtx.fillStyle = `hsla(${this.hue}, 100%, 60%, ${this.opacity * 0.2})`;
+                heroCtx.fill();
+            }
+        }
+
+        function initHeroParticles() {
+            for (let i = 0; i < 50; i++) {
+                heroParticles.push(new Particle());
+            }
+        }
+
+        function animateHero() {
+            heroCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+
+            // Draw connections
+            heroParticles.forEach((p1, i) => {
+                heroParticles.slice(i + 1).forEach(p2 => {
+                    const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                    if (dist < 100) {
+                        heroCtx.beginPath();
+                        heroCtx.moveTo(p1.x, p1.y);
+                        heroCtx.lineTo(p2.x, p2.y);
+                        heroCtx.strokeStyle = `rgba(139, 92, 246, ${0.2 * (1 - dist / 100)})`;
+                        heroCtx.stroke();
+                    }
+                });
+            });
+
+            heroParticles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animateHero);
+        }
+
+        initHeroParticles();
+        animateHero();
+
+        // ===== CLASSICAL BITS =====
+        function toggleBit(element) {
+            const isOn = element.classList.contains('on');
+            element.classList.toggle('on');
+            element.classList.toggle('off');
+            element.dataset.value = isOn ? '0' : '1';
+            element.textContent = isOn ? '0' : '1';
+            updateBinaryValue();
+        }
+
+        function updateBinaryValue() {
+            const bits = document.querySelectorAll('.bit-box');
+            let binary = '';
+            bits.forEach(bit => binary += bit.dataset.value);
+            document.getElementById('binaryValue').textContent = parseInt(binary, 2);
+        }
+
+        // ===== BLOCH SPHERE =====
+        const blochCanvas = document.getElementById('blochSphere');
+        const blochCtx = blochCanvas.getContext('2d');
+        let theta = Math.PI / 2;
+        let phi = 0;
+        let isDragging = false;
+        let lastX, lastY;
+
+        function drawBlochSphere() {
+            const cx = blochCanvas.width / 2;
+            const cy = blochCanvas.height / 2;
+            const r = 100;
+
+            blochCtx.clearRect(0, 0, blochCanvas.width, blochCanvas.height);
+
+            // Draw sphere outline
+            blochCtx.beginPath();
+            blochCtx.arc(cx, cy, r, 0, Math.PI * 2);
+            blochCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            blochCtx.lineWidth = 1;
+            blochCtx.stroke();
+
+            // Draw equator
+            blochCtx.beginPath();
+            blochCtx.ellipse(cx, cy, r, r * 0.3, 0, 0, Math.PI * 2);
+            blochCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            blochCtx.stroke();
+
+            // Draw meridian
+            blochCtx.beginPath();
+            blochCtx.ellipse(cx, cy, r * 0.3, r, 0, 0, Math.PI * 2);
+            blochCtx.stroke();
+
+            // Draw axes
+            blochCtx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            blochCtx.beginPath();
+            blochCtx.moveTo(cx, cy - r - 10);
+            blochCtx.lineTo(cx, cy + r + 10);
+            blochCtx.stroke();
+
+            // Labels
+            blochCtx.fillStyle = 'rgba(0, 245, 255, 0.8)';
+            blochCtx.font = '14px JetBrains Mono';
+            blochCtx.fillText('|0⟩', cx + 5, cy - r - 15);
+            blochCtx.fillStyle = 'rgba(255, 0, 255, 0.8)';
+            blochCtx.fillText('|1⟩', cx + 5, cy + r + 20);
+
+            // Draw state vector
+            const x = r * Math.sin(theta) * Math.cos(phi);
+            const y = r * Math.sin(theta) * Math.sin(phi);
+            const z = r * Math.cos(theta);
+
+            const projX = cx + x;
+            const projY = cy - z * 0.9 + y * 0.3;
+
+            // Vector line
+            blochCtx.beginPath();
+            blochCtx.moveTo(cx, cy);
+            blochCtx.lineTo(projX, projY);
+            const gradient = blochCtx.createLinearGradient(cx, cy, projX, projY);
+            gradient.addColorStop(0, 'rgba(139, 92, 246, 0.5)');
+            gradient.addColorStop(1, 'rgba(255, 215, 0, 1)');
+            blochCtx.strokeStyle = gradient;
+            blochCtx.lineWidth = 3;
+            blochCtx.stroke();
+
+            // State point
+            blochCtx.beginPath();
+            blochCtx.arc(projX, projY, 8, 0, Math.PI * 2);
+            blochCtx.fillStyle = '#ffd700';
+            blochCtx.fill();
+            blochCtx.shadowColor = '#ffd700';
+            blochCtx.shadowBlur = 15;
+            blochCtx.fill();
+            blochCtx.shadowBlur = 0;
+
+            updateQubitStateDisplay();
+        }
+
+        function updateQubitStateDisplay() {
+            const alpha = Math.cos(theta / 2);
+            const beta = Math.sin(theta / 2);
+            const phaseStr = phi !== 0 ? `e^(i${(phi / Math.PI).toFixed(2)}π)` : '';
+            document.getElementById('qubitState').textContent =
+                `${alpha.toFixed(2)}|0⟩ + ${phaseStr}${beta.toFixed(2)}|1⟩`;
+        }
+
+        function setQubitState(state) {
+            switch(state) {
+                case 'zero': theta = 0; phi = 0; break;
+                case 'one': theta = Math.PI; phi = 0; break;
+                case 'plus': theta = Math.PI / 2; phi = 0; break;
+                case 'minus': theta = Math.PI / 2; phi = Math.PI; break;
+            }
+            drawBlochSphere();
+        }
+
+        blochCanvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastX = e.offsetX;
+            lastY = e.offsetY;
+        });
+
+        blochCanvas.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = e.offsetX - lastX;
+            const dy = e.offsetY - lastY;
+            phi += dx * 0.02;
+            theta = Math.max(0, Math.min(Math.PI, theta + dy * 0.02));
+            lastX = e.offsetX;
+            lastY = e.offsetY;
+            drawBlochSphere();
+        });
+
+        blochCanvas.addEventListener('mouseup', () => isDragging = false);
+        blochCanvas.addEventListener('mouseleave', () => isDragging = false);
+
+        drawBlochSphere();
+
+        // ===== SUPERPOSITION WAVE =====
+        const waveCanvas = document.getElementById('waveCanvas');
+        const waveCtx = waveCanvas.getContext('2d');
+        let waveOffset = 0;
+        let superpositionValue = 50;
+
+        function drawWave() {
+            waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+
+            const amplitude = 60;
+            const frequency = 0.02;
+            const cy = waveCanvas.height / 2;
+
+            // Wave for |0⟩
+            waveCtx.beginPath();
+            for (let x = 0; x < waveCanvas.width; x++) {
+                const y = cy + Math.sin(x * frequency + waveOffset) * amplitude * (superpositionValue / 100);
+                if (x === 0) waveCtx.moveTo(x, y);
+                else waveCtx.lineTo(x, y);
+            }
+            waveCtx.strokeStyle = 'rgba(0, 245, 255, 0.8)';
+            waveCtx.lineWidth = 3;
+            waveCtx.stroke();
+
+            // Wave for |1⟩
+            waveCtx.beginPath();
+            for (let x = 0; x < waveCanvas.width; x++) {
+                const y = cy + Math.sin(x * frequency + waveOffset + Math.PI) * amplitude * ((100 - superpositionValue) / 100);
+                if (x === 0) waveCtx.moveTo(x, y);
+                else waveCtx.lineTo(x, y);
+            }
+            waveCtx.strokeStyle = 'rgba(255, 0, 255, 0.8)';
+            waveCtx.stroke();
+
+            // Combined wave (interference)
+            waveCtx.beginPath();
+            for (let x = 0; x < waveCanvas.width; x++) {
+                const y1 = Math.sin(x * frequency + waveOffset) * amplitude * (superpositionValue / 100);
+                const y2 = Math.sin(x * frequency + waveOffset + Math.PI) * amplitude * ((100 - superpositionValue) / 100);
+                const y = cy + (y1 + y2) * 0.5;
+                if (x === 0) waveCtx.moveTo(x, y);
+                else waveCtx.lineTo(x, y);
+            }
+            waveCtx.strokeStyle = 'rgba(139, 92, 246, 0.6)';
+            waveCtx.lineWidth = 2;
+            waveCtx.setLineDash([5, 5]);
+            waveCtx.stroke();
+            waveCtx.setLineDash([]);
+
+            waveOffset += 0.05;
+            requestAnimationFrame(drawWave);
+        }
+
+        function updateSuperposition(value) {
+            superpositionValue = value;
+            document.getElementById('probZero').style.height = value + '%';
+            document.getElementById('probOne').style.height = (100 - value) + '%';
+            document.getElementById('probZeroVal').textContent = value + '%';
+            document.getElementById('probOneVal').textContent = (100 - value) + '%';
+        }
+
+        function measureSuperposition() {
+            const result = Math.random() * 100 < superpositionValue ? 0 : 1;
+            const btn = document.querySelector('.superposition-demo .measure-btn');
+
+            // Collapse animation
+            if (result === 0) {
+                superpositionValue = 100;
+                document.getElementById('superpositionSlider').value = 100;
+            } else {
+                superpositionValue = 0;
+                document.getElementById('superpositionSlider').value = 0;
+            }
+            updateSuperposition(superpositionValue);
+
+            btn.textContent = `Collapsed to |${result}⟩!`;
+            btn.style.background = result === 0 ? 'var(--accent-cyan)' : 'var(--accent-magenta)';
+
+            setTimeout(() => {
+                superpositionValue = 50;
+                document.getElementById('superpositionSlider').value = 50;
+                updateSuperposition(50);
+                btn.textContent = '⚡ Measure Qubit';
+                btn.style.background = 'linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta))';
+            }, 2000);
+        }
+
+        drawWave();
+
+        // ===== QUANTUM GATES =====
+        let currentInputState = '|0⟩';
+        let currentGate = 'H';
+
+        const gateOperations = {
+            'H': {
+                '|0⟩': '|+⟩',
+                '|1⟩': '|−⟩',
+                '|+⟩': '|0⟩',
+                '|−⟩': '|1⟩'
+            },
+            'X': {
+                '|0⟩': '|1⟩',
+                '|1⟩': '|0⟩',
+                '|+⟩': '|+⟩',
+                '|−⟩': '|−⟩'
+            },
+            'Z': {
+                '|0⟩': '|0⟩',
+                '|1⟩': '−|1⟩',
+                '|+⟩': '|−⟩',
+                '|−⟩': '|+⟩'
+            },
+            'CNOT': {
+                '|0⟩': '|00⟩→|00⟩',
+                '|1⟩': '|10⟩→|11⟩',
+                '|+⟩': 'Entangled!',
+                '|−⟩': 'Entangled!'
+            }
+        };
+
+        function applyGate(gate) {
+            currentGate = gate;
+            document.getElementById('activeGate').textContent = gate === 'CNOT' ? '⊕' : gate;
+            document.getElementById('gateOutput').textContent = gateOperations[gate][currentInputState];
+
+            // Visual feedback
+            const gateEl = document.getElementById('activeGate');
+            gateEl.style.transform = 'scale(1.2)';
+            gateEl.style.boxShadow = '0 0 30px var(--accent-violet)';
+            setTimeout(() => {
+                gateEl.style.transform = 'scale(1)';
+                gateEl.style.boxShadow = 'none';
+            }, 300);
+        }
+
+        document.getElementById('gateInput').addEventListener('click', function() {
+            const states = ['|0⟩', '|1⟩', '|+⟩', '|−⟩'];
+            const currentIndex = states.indexOf(currentInputState);
+            currentInputState = states[(currentIndex + 1) % states.length];
+            this.textContent = currentInputState;
+            document.getElementById('gateOutput').textContent = gateOperations[currentGate][currentInputState];
+        });
+
+        // ===== ENTANGLEMENT =====
+        const entCanvas = document.getElementById('entanglementCanvas');
+        const entCtx = entCanvas.getContext('2d');
+        let entWaveOffset = 0;
+
+        function drawEntanglement() {
+            entCtx.clearRect(0, 0, entCanvas.width, entCanvas.height);
+
+            const cy = entCanvas.height / 2;
+
+            // Draw correlation wave
+            entCtx.beginPath();
+            for (let x = 0; x < entCanvas.width; x++) {
+                const wave1 = Math.sin(x * 0.03 + entWaveOffset) * 40;
+                const wave2 = Math.sin(x * 0.03 + entWaveOffset + Math.PI * 0.1) * 40;
+                const y = cy + (wave1 + wave2) / 2;
+                if (x === 0) entCtx.moveTo(x, y);
+                else entCtx.lineTo(x, y);
+            }
+            const gradient = entCtx.createLinearGradient(0, 0, entCanvas.width, 0);
+            gradient.addColorStop(0, 'rgba(0, 245, 255, 0.8)');
+            gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.8)');
+            gradient.addColorStop(1, 'rgba(255, 0, 255, 0.8)');
+            entCtx.strokeStyle = gradient;
+            entCtx.lineWidth = 3;
+            entCtx.stroke();
+
+            // Particles traveling along the wave
+            for (let i = 0; i < 5; i++) {
+                const px = ((entWaveOffset * 20 + i * 120) % entCanvas.width);
+                const py = cy + Math.sin(px * 0.03 + entWaveOffset) * 40;
+
+                entCtx.beginPath();
+                entCtx.arc(px, py, 5, 0, Math.PI * 2);
+                entCtx.fillStyle = i % 2 === 0 ? 'var(--accent-cyan)' : 'var(--accent-magenta)';
+                entCtx.fill();
+                entCtx.shadowColor = entCtx.fillStyle;
+                entCtx.shadowBlur = 10;
+                entCtx.fill();
+                entCtx.shadowBlur = 0;
+            }
+
+            entWaveOffset += 0.02;
+            requestAnimationFrame(drawEntanglement);
+        }
+
+        function measureEntanglement() {
+            const result = Math.random() > 0.5 ? '0' : '1';
+            const qubitA = document.getElementById('qubitA');
+            const qubitB = document.getElementById('qubitB');
+
+            // Both collapse to the same state
+            qubitA.textContent = result;
+            qubitB.textContent = result;
+
+            qubitA.style.transform = 'scale(1.2)';
+            qubitB.style.transform = 'scale(1.2)';
+
+            setTimeout(() => {
+                qubitA.textContent = '?';
+                qubitB.textContent = '?';
+                qubitA.style.transform = 'scale(1)';
+                qubitB.style.transform = 'scale(1)';
+            }, 2000);
+        }
+
+        drawEntanglement();
+
+        // ===== INTERFERENCE =====
+        const intCanvas = document.getElementById('interferenceCanvas');
+        const intCtx = intCanvas.getContext('2d');
+        let intOffset = 0;
+
+        function drawInterference() {
+            const freq1 = parseFloat(document.getElementById('freq1').value);
+            const freq2 = parseFloat(document.getElementById('freq2').value);
+            const phase = parseFloat(document.getElementById('phase').value) * Math.PI / 180;
+
+            intCtx.clearRect(0, 0, intCanvas.width, intCanvas.height);
+
+            const cy = intCanvas.height / 2;
+            const amplitude = 40;
+
+            // Wave 1
+            intCtx.beginPath();
+            for (let x = 0; x < intCanvas.width; x++) {
+                const y = cy - 60 + Math.sin(x * freq1 * 0.02 + intOffset) * amplitude;
+                if (x === 0) intCtx.moveTo(x, y);
+                else intCtx.lineTo(x, y);
+            }
+            intCtx.strokeStyle = 'rgba(0, 245, 255, 0.7)';
+            intCtx.lineWidth = 2;
+            intCtx.stroke();
+
+            // Wave 2
+            intCtx.beginPath();
+            for (let x = 0; x < intCanvas.width; x++) {
+                const y = cy - 60 + Math.sin(x * freq2 * 0.02 + intOffset + phase) * amplitude;
+                if (x === 0) intCtx.moveTo(x, y);
+                else intCtx.lineTo(x, y);
+            }
+            intCtx.strokeStyle = 'rgba(255, 0, 255, 0.7)';
+            intCtx.stroke();
+
+            // Combined wave (interference pattern)
+            intCtx.beginPath();
+            for (let x = 0; x < intCanvas.width; x++) {
+                const y1 = Math.sin(x * freq1 * 0.02 + intOffset) * amplitude;
+                const y2 = Math.sin(x * freq2 * 0.02 + intOffset + phase) * amplitude;
+                const y = cy + 60 + y1 + y2;
+                if (x === 0) intCtx.moveTo(x, y);
+                else intCtx.lineTo(x, y);
+            }
+            const gradient = intCtx.createLinearGradient(0, 0, intCanvas.width, 0);
+            gradient.addColorStop(0, 'rgba(255, 215, 0, 0.9)');
+            gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.9)');
+            gradient.addColorStop(1, 'rgba(255, 215, 0, 0.9)');
+            intCtx.strokeStyle = gradient;
+            intCtx.lineWidth = 3;
+            intCtx.stroke();
+
+            // Labels
+            intCtx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            intCtx.font = '12px JetBrains Mono';
+            intCtx.fillText('Wave 1 + Wave 2', 10, 30);
+            intCtx.fillText('Interference Pattern', 10, cy + 100);
+
+            intOffset += 0.03;
+            requestAnimationFrame(drawInterference);
+        }
+
+        function updateInterference() {
+            // Interference updates automatically in animation loop
+        }
+
+        drawInterference();
+
+        // ===== SCROLL ANIMATIONS =====
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // ===== RSA ENCRYPTION =====
+        function gcd(a, b) {
+            while (b !== 0) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        }
+
+        function modInverse(a, m) {
+            let [old_r, r] = [a, m];
+            let [old_s, s] = [1, 0];
+            while (r !== 0) {
+                const quotient = Math.floor(old_r / r);
+                [old_r, r] = [r, old_r - quotient * r];
+                [old_s, s] = [s, old_s - quotient * s];
+            }
+            return old_s < 0 ? old_s + m : old_s;
+        }
+
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i <= Math.sqrt(n); i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+
+        function generateRSAKeys() {
+            const p = parseInt(document.getElementById('primeP').value);
+            const q = parseInt(document.getElementById('primeQ').value);
+
+            if (!isPrime(p) || !isPrime(q)) {
+                alert('Both numbers must be prime!');
+                return;
+            }
+
+            const n = p * q;
+            const phi = (p - 1) * (q - 1);
+
+            // Find e (commonly 17 or 65537)
+            let e = 17;
+            while (gcd(e, phi) !== 1 && e < phi) {
+                e++;
+            }
+
+            const d = modInverse(e, phi);
+
+            document.getElementById('publicKey').textContent = `(${n}, ${e})`;
+            document.getElementById('privateKey').textContent = `(${n}, ${d})`;
+            document.getElementById('nValue').textContent = n;
+            document.getElementById('phiValue').textContent = phi;
+            document.getElementById('raceNumber').textContent = n;
+
+            // Animate the result
+            const result = document.getElementById('rsaResult');
+            result.style.transform = 'scale(1.02)';
+            result.style.boxShadow = '0 0 30px rgba(139, 92, 246, 0.3)';
+            setTimeout(() => {
+                result.style.transform = 'scale(1)';
+                result.style.boxShadow = 'none';
+            }, 300);
+        }
+
+        let raceInterval = null;
+        function startFactoringRace() {
+            if (raceInterval) {
+                clearInterval(raceInterval);
+            }
+
+            const n = parseInt(document.getElementById('raceNumber').textContent);
+            let classicalProgress = 0;
+            let quantumProgress = 0;
+            let classicalTries = 0;
+            let found = false;
+
+            document.getElementById('classicalProgress').style.width = '0%';
+            document.getElementById('quantumProgress').style.width = '0%';
+            document.getElementById('raceResult').textContent = '';
+
+            // Quantum is exponentially faster
+            const classicalSpeed = 0.5;
+            const quantumSpeed = 8;
+
+            raceInterval = setInterval(() => {
+                if (!found) {
+                    classicalProgress = Math.min(100, classicalProgress + classicalSpeed);
+                    quantumProgress = Math.min(100, quantumProgress + quantumSpeed);
+
+                    document.getElementById('classicalProgress').style.width = classicalProgress + '%';
+                    document.getElementById('quantumProgress').style.width = quantumProgress + '%';
+
+                    if (quantumProgress >= 100 && !found) {
+                        found = true;
+                        // Find actual factors
+                        let factors = [];
+                        for (let i = 2; i <= Math.sqrt(n); i++) {
+                            if (n % i === 0) {
+                                factors = [i, n / i];
+                                break;
+                            }
+                        }
+                        document.getElementById('raceResult').textContent =
+                            `Quantum wins! Factors: ${factors[0]} × ${factors[1]} = ${n}`;
+                        clearInterval(raceInterval);
+                    }
+                }
+            }, 50);
+        }
+
+        // ===== SHOR'S ALGORITHM =====
+        const shorCanvas = document.getElementById('shorCanvas');
+        const shorCtx = shorCanvas.getContext('2d');
+        let shorAnimationId = null;
+        let shorPhase = 0;
+        let shorStep = 0;
+
+        function drawShorVisualization() {
+            shorCtx.clearRect(0, 0, shorCanvas.width, shorCanvas.height);
+
+            const cy = shorCanvas.height / 2;
+            const numQubits = 8;
+            const spacing = shorCanvas.width / (numQubits + 1);
+
+            // Draw quantum wires
+            shorCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            shorCtx.lineWidth = 2;
+            for (let i = 0; i < 2; i++) {
+                shorCtx.beginPath();
+                shorCtx.moveTo(0, cy - 40 + i * 80);
+                shorCtx.lineTo(shorCanvas.width, cy - 40 + i * 80);
+                shorCtx.stroke();
+            }
+
+            // Draw qubits in superposition (step 1)
+            if (shorStep >= 1) {
+                for (let i = 1; i <= numQubits; i++) {
+                    const x = spacing * i;
+                    const phase = shorPhase + i * 0.3;
+                    const amplitude = Math.sin(phase) * 0.5 + 0.5;
+
+                    // Superposition visualization
+                    shorCtx.beginPath();
+                    shorCtx.arc(x, cy - 40, 15, 0, Math.PI * 2);
+                    shorCtx.fillStyle = `rgba(0, 245, 255, ${amplitude})`;
+                    shorCtx.fill();
+                    shorCtx.strokeStyle = 'var(--accent-cyan)';
+                    shorCtx.stroke();
+
+                    // Second register
+                    if (shorStep >= 2) {
+                        shorCtx.beginPath();
+                        shorCtx.arc(x, cy + 40, 15, 0, Math.PI * 2);
+                        shorCtx.fillStyle = `rgba(255, 0, 255, ${1 - amplitude})`;
+                        shorCtx.fill();
+                        shorCtx.strokeStyle = 'var(--accent-magenta)';
+                        shorCtx.stroke();
+
+                        // Connection for modular exponentiation
+                        shorCtx.beginPath();
+                        shorCtx.moveTo(x, cy - 25);
+                        shorCtx.lineTo(x, cy + 25);
+                        shorCtx.strokeStyle = `rgba(139, 92, 246, ${0.5 + Math.sin(phase) * 0.3})`;
+                        shorCtx.stroke();
+                    }
+                }
+            }
+
+            // QFT visualization (step 3)
+            if (shorStep >= 3) {
+                shorCtx.beginPath();
+                for (let x = 100; x < shorCanvas.width - 100; x++) {
+                    const y = cy + Math.sin(x * 0.05 + shorPhase * 2) * 30 * Math.sin(x * 0.01);
+                    if (x === 100) shorCtx.moveTo(x, y);
+                    else shorCtx.lineTo(x, y);
+                }
+                const gradient = shorCtx.createLinearGradient(100, 0, shorCanvas.width - 100, 0);
+                gradient.addColorStop(0, 'rgba(0, 245, 255, 0.8)');
+                gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.8)');
+                gradient.addColorStop(1, 'rgba(255, 0, 255, 0.8)');
+                shorCtx.strokeStyle = gradient;
+                shorCtx.lineWidth = 3;
+                shorCtx.stroke();
+            }
+
+            // Period markers (step 4)
+            if (shorStep >= 4) {
+                const period = 80;
+                for (let x = 100; x < shorCanvas.width - 100; x += period) {
+                    shorCtx.beginPath();
+                    shorCtx.moveTo(x, cy - 60);
+                    shorCtx.lineTo(x, cy + 60);
+                    shorCtx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
+                    shorCtx.lineWidth = 2;
+                    shorCtx.setLineDash([5, 5]);
+                    shorCtx.stroke();
+                    shorCtx.setLineDash([]);
+
+                    shorCtx.fillStyle = 'var(--accent-gold)';
+                    shorCtx.font = '12px JetBrains Mono';
+                    shorCtx.fillText('r', x - 3, cy + 80);
+                }
+            }
+
+            shorPhase += 0.05;
+        }
+
+        function animateShor() {
+            drawShorVisualization();
+            shorAnimationId = requestAnimationFrame(animateShor);
+        }
+
+        function runShorAnimation() {
+            shorStep = 0;
+            document.querySelectorAll('.shor-step').forEach(s => s.classList.remove('active'));
+
+            const steps = [1, 2, 3, 4];
+            let i = 0;
+
+            const interval = setInterval(() => {
+                if (i < steps.length) {
+                    shorStep = steps[i];
+                    document.getElementById(`shorStep${steps[i]}`).classList.add('active');
+                    i++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
+
+        animateShor();
+
+        // ===== GROVER'S ALGORITHM =====
+        const groverCanvas = document.getElementById('groverCanvas');
+        const groverCtx = groverCanvas.getContext('2d');
+        let groverSize = 6;
+        let groverTarget = 42;
+        let groverAmplitudes = [];
+        let groverIteration = 0;
+        let groverAnimating = false;
+
+        function initGroverGrid() {
+            const size = Math.pow(2, groverSize);
+            groverTarget = Math.floor(Math.random() * size);
+            groverAmplitudes = new Array(size).fill(1 / Math.sqrt(size));
+
+            const grid = document.getElementById('searchGrid');
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = `repeat(${Math.min(8, Math.ceil(Math.sqrt(size)))}, 1fr)`;
+
+            for (let i = 0; i < Math.min(64, size); i++) {
+                const cell = document.createElement('div');
+                cell.className = 'search-cell';
+                cell.id = `cell-${i}`;
+                cell.textContent = i;
+                grid.appendChild(cell);
+            }
+
+            document.getElementById('searchSpace').textContent = size;
+            document.getElementById('classicalSteps').textContent = Math.floor(size / 2);
+            document.getElementById('quantumSteps').textContent = Math.floor(Math.PI / 4 * Math.sqrt(size));
+            document.getElementById('currentIteration').textContent = '0';
+        }
+
+        function updateGroverSize(value) {
+            groverSize = parseInt(value);
+            initGroverGrid();
+            drawGroverAmplitudes();
+        }
+
+        function drawGroverAmplitudes() {
+            groverCtx.clearRect(0, 0, groverCanvas.width, groverCanvas.height);
+
+            const size = Math.min(64, groverAmplitudes.length);
+            const barWidth = (groverCanvas.width - 40) / size;
+            const maxHeight = groverCanvas.height - 40;
+
+            // Find max amplitude for scaling
+            const maxAmp = Math.max(...groverAmplitudes.map(Math.abs));
+            const scale = maxHeight / (maxAmp * 1.2);
+
+            for (let i = 0; i < size; i++) {
+                const amp = groverAmplitudes[i];
+                const height = Math.abs(amp) * scale;
+                const x = 20 + i * barWidth;
+                const y = groverCanvas.height - 20 - height;
+
+                const isTarget = i === groverTarget;
+                groverCtx.fillStyle = isTarget
+                    ? 'rgba(255, 215, 0, 0.9)'
+                    : `rgba(0, 245, 255, ${0.3 + Math.abs(amp) * 2})`;
+
+                groverCtx.fillRect(x, y, barWidth - 2, height);
+
+                if (isTarget) {
+                    groverCtx.shadowColor = 'var(--accent-gold)';
+                    groverCtx.shadowBlur = 10;
+                    groverCtx.fillRect(x, y, barWidth - 2, height);
+                    groverCtx.shadowBlur = 0;
+                }
+            }
+
+            // Labels
+            groverCtx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            groverCtx.font = '11px JetBrains Mono';
+            groverCtx.fillText('Amplitude', 10, 15);
+            groverCtx.fillText(`Target: ${groverTarget}`, groverCanvas.width - 80, 15);
+        }
+
+        function groverIterate() {
+            const size = groverAmplitudes.length;
+
+            // Oracle: flip sign of target
+            groverAmplitudes[groverTarget] *= -1;
+
+            // Diffusion operator
+            const mean = groverAmplitudes.reduce((a, b) => a + b, 0) / size;
+            groverAmplitudes = groverAmplitudes.map(a => 2 * mean - a);
+        }
+
+        function runGroverSearch() {
+            if (groverAnimating) return;
+            groverAnimating = true;
+
+            initGroverGrid();
+            groverIteration = 0;
+
+            const optimalIterations = Math.floor(Math.PI / 4 * Math.sqrt(groverAmplitudes.length));
+
+            const interval = setInterval(() => {
+                groverIterate();
+                groverIteration++;
+                document.getElementById('currentIteration').textContent = groverIteration;
+
+                // Update visual
+                drawGroverAmplitudes();
+
+                // Update grid cells
+                document.querySelectorAll('.search-cell').forEach((cell, i) => {
+                    cell.classList.remove('amplified', 'found');
+                    if (i === groverTarget && groverIteration >= optimalIterations) {
+                        cell.classList.add('found');
+                    } else if (Math.abs(groverAmplitudes[i]) > 1.5 / Math.sqrt(groverAmplitudes.length)) {
+                        cell.classList.add('amplified');
+                    }
+                });
+
+                if (groverIteration >= optimalIterations) {
+                    clearInterval(interval);
+                    groverAnimating = false;
+                    document.getElementById(`cell-${groverTarget}`).classList.add('found');
+                }
+            }, 400);
+        }
+
+        initGroverGrid();
+        drawGroverAmplitudes();
+
+        // ===== QUANTUM MACHINE LEARNING =====
+        // QNN Visualization
+        const qnnCanvas = document.getElementById('qnnCanvas');
+        const qnnCtx = qnnCanvas.getContext('2d');
+        let qnnPhase = 0;
+
+        function drawQNN() {
+            qnnCtx.clearRect(0, 0, qnnCanvas.width, qnnCanvas.height);
+
+            const layers = [3, 4, 4, 2];
+            const layerSpacing = qnnCanvas.width / (layers.length + 1);
+            const maxNodes = Math.max(...layers);
+
+            // Draw connections
+            for (let l = 0; l < layers.length - 1; l++) {
+                const x1 = layerSpacing * (l + 1);
+                const x2 = layerSpacing * (l + 2);
+
+                for (let i = 0; i < layers[l]; i++) {
+                    const y1 = (qnnCanvas.height / (layers[l] + 1)) * (i + 1);
+                    for (let j = 0; j < layers[l + 1]; j++) {
+                        const y2 = (qnnCanvas.height / (layers[l + 1] + 1)) * (j + 1);
+
+                        const phase = qnnPhase + l * 0.5 + i * 0.2 + j * 0.1;
+                        const alpha = 0.2 + Math.sin(phase) * 0.15;
+
+                        qnnCtx.beginPath();
+                        qnnCtx.moveTo(x1, y1);
+                        qnnCtx.lineTo(x2, y2);
+                        qnnCtx.strokeStyle = `rgba(139, 92, 246, ${alpha})`;
+                        qnnCtx.lineWidth = 1;
+                        qnnCtx.stroke();
+                    }
+                }
+            }
+
+            // Draw nodes (qubits)
+            for (let l = 0; l < layers.length; l++) {
+                const x = layerSpacing * (l + 1);
+                for (let i = 0; i < layers[l]; i++) {
+                    const y = (qnnCanvas.height / (layers[l] + 1)) * (i + 1);
+                    const phase = qnnPhase + l * 0.3 + i * 0.2;
+
+                    // Rotating qubit effect
+                    qnnCtx.beginPath();
+                    qnnCtx.arc(x, y, 12, 0, Math.PI * 2);
+                    const gradient = qnnCtx.createRadialGradient(x, y, 0, x, y, 12);
+                    gradient.addColorStop(0, `rgba(0, 245, 255, ${0.8 + Math.sin(phase) * 0.2})`);
+                    gradient.addColorStop(1, 'rgba(139, 92, 246, 0.3)');
+                    qnnCtx.fillStyle = gradient;
+                    qnnCtx.fill();
+
+                    // Bloch vector indicator
+                    const vx = Math.cos(phase * 2) * 8;
+                    const vy = Math.sin(phase * 2) * 8;
+                    qnnCtx.beginPath();
+                    qnnCtx.moveTo(x, y);
+                    qnnCtx.lineTo(x + vx, y + vy);
+                    qnnCtx.strokeStyle = 'white';
+                    qnnCtx.lineWidth = 2;
+                    qnnCtx.stroke();
+                }
+            }
+
+            // Labels
+            qnnCtx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            qnnCtx.font = '10px JetBrains Mono';
+            qnnCtx.fillText('Input', layerSpacing - 15, qnnCanvas.height - 5);
+            qnnCtx.fillText('Hidden', layerSpacing * 2 - 18, qnnCanvas.height - 5);
+            qnnCtx.fillText('Output', layerSpacing * 4 - 18, qnnCanvas.height - 5);
+
+            qnnPhase += 0.03;
+        }
+
+        // Kernel Visualization
+        const kernelCanvas = document.getElementById('kernelCanvas');
+        const kernelCtx = kernelCanvas.getContext('2d');
+        let kernelPhase = 0;
+
+        function drawKernel() {
+            kernelCtx.clearRect(0, 0, kernelCanvas.width, kernelCanvas.height);
+
+            const cx = kernelCanvas.width / 2;
+            const cy = kernelCanvas.height / 2;
+
+            // Draw feature space transformation
+            const points = [];
+            for (let i = 0; i < 20; i++) {
+                const angle = (i / 20) * Math.PI * 2;
+                const r = 30 + Math.sin(angle * 3 + kernelPhase) * 10;
+                points.push({
+                    x: cx + Math.cos(angle) * r,
+                    y: cy + Math.sin(angle) * r,
+                    class: i % 2
+                });
+            }
+
+            // Classical (left side) - linearly inseparable
+            kernelCtx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            kernelCtx.font = '10px JetBrains Mono';
+            kernelCtx.fillText('Original Space', 20, 15);
+
+            for (let i = 0; i < 10; i++) {
+                const angle = (i / 10) * Math.PI * 2 + kernelPhase * 0.5;
+                const r = 20 + (i % 2) * 15;
+                const x = 70 + Math.cos(angle) * r;
+                const y = cy + Math.sin(angle) * r;
+
+                kernelCtx.beginPath();
+                kernelCtx.arc(x, y, 5, 0, Math.PI * 2);
+                kernelCtx.fillStyle = i % 2 ? 'var(--accent-cyan)' : 'var(--accent-magenta)';
+                kernelCtx.fill();
+            }
+
+            // Arrow
+            kernelCtx.beginPath();
+            kernelCtx.moveTo(120, cy);
+            kernelCtx.lineTo(160, cy);
+            kernelCtx.strokeStyle = 'var(--accent-gold)';
+            kernelCtx.lineWidth = 2;
+            kernelCtx.stroke();
+            kernelCtx.fillStyle = 'var(--accent-gold)';
+            kernelCtx.font = '10px JetBrains Mono';
+            kernelCtx.fillText('φ(x)', 130, cy - 10);
+
+            // Quantum feature space (right side) - separable
+            kernelCtx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            kernelCtx.fillText('Quantum Feature Space', 180, 15);
+
+            // Separating hyperplane
+            kernelCtx.beginPath();
+            kernelCtx.moveTo(220, 30);
+            kernelCtx.lineTo(220, kernelCanvas.height - 30);
+            kernelCtx.strokeStyle = 'rgba(255, 215, 0, 0.5)';
+            kernelCtx.setLineDash([5, 5]);
+            kernelCtx.stroke();
+            kernelCtx.setLineDash([]);
+
+            for (let i = 0; i < 10; i++) {
+                const angle = (i / 10) * Math.PI * 2 + kernelPhase * 0.3;
+                const classType = i % 2;
+                const baseX = classType ? 250 : 190;
+                const x = baseX + Math.cos(angle) * 15;
+                const y = cy + Math.sin(angle) * 25 + (i - 5) * 3;
+
+                kernelCtx.beginPath();
+                kernelCtx.arc(x, y, 5, 0, Math.PI * 2);
+                kernelCtx.fillStyle = classType ? 'var(--accent-cyan)' : 'var(--accent-magenta)';
+                kernelCtx.fill();
+            }
+
+            kernelPhase += 0.02;
+        }
+
+        // VQE Optimization Visualization
+        const vqeCanvas = document.getElementById('variationalCanvas');
+        const vqeCtx = vqeCanvas.getContext('2d');
+        let vqePhase = 0;
+        let vqeOptimizing = false;
+        let vqePosition = 0;
+        let vqeHistory = [];
+
+        function drawVQE() {
+            vqeCtx.clearRect(0, 0, vqeCanvas.width, vqeCanvas.height);
+
+            const cy = vqeCanvas.height / 2;
+            const amplitude = 60;
+
+            // Draw energy landscape
+            vqeCtx.beginPath();
+            for (let x = 0; x < vqeCanvas.width; x++) {
+                const t = x / vqeCanvas.width * Math.PI * 4;
+                const y = cy + Math.sin(t) * amplitude * 0.5
+                        + Math.sin(t * 2.3) * amplitude * 0.3
+                        + Math.sin(t * 0.7) * amplitude * 0.2;
+                if (x === 0) vqeCtx.moveTo(x, y);
+                else vqeCtx.lineTo(x, y);
+            }
+            const gradient = vqeCtx.createLinearGradient(0, cy - amplitude, 0, cy + amplitude);
+            gradient.addColorStop(0, 'rgba(255, 100, 100, 0.8)');
+            gradient.addColorStop(0.5, 'rgba(255, 215, 0, 0.8)');
+            gradient.addColorStop(1, 'rgba(0, 245, 255, 0.8)');
+            vqeCtx.strokeStyle = gradient;
+            vqeCtx.lineWidth = 3;
+            vqeCtx.stroke();
+
+            // Fill below
+            vqeCtx.lineTo(vqeCanvas.width, vqeCanvas.height);
+            vqeCtx.lineTo(0, vqeCanvas.height);
+            vqeCtx.closePath();
+            const fillGradient = vqeCtx.createLinearGradient(0, cy, 0, vqeCanvas.height);
+            fillGradient.addColorStop(0, 'rgba(139, 92, 246, 0.2)');
+            fillGradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
+            vqeCtx.fillStyle = fillGradient;
+            vqeCtx.fill();
+
+            // Draw optimization path
+            if (vqeHistory.length > 1) {
+                vqeCtx.beginPath();
+                vqeHistory.forEach((pos, i) => {
+                    const x = pos * vqeCanvas.width;
+                    const t = pos * Math.PI * 4;
+                    const y = cy + Math.sin(t) * amplitude * 0.5
+                            + Math.sin(t * 2.3) * amplitude * 0.3
+                            + Math.sin(t * 0.7) * amplitude * 0.2;
+                    if (i === 0) vqeCtx.moveTo(x, y);
+                    else vqeCtx.lineTo(x, y);
+                });
+                vqeCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                vqeCtx.lineWidth = 2;
+                vqeCtx.setLineDash([3, 3]);
+                vqeCtx.stroke();
+                vqeCtx.setLineDash([]);
+            }
+
+            // Draw current position
+            const currentX = vqePosition * vqeCanvas.width;
+            const t = vqePosition * Math.PI * 4;
+            const currentY = cy + Math.sin(t) * amplitude * 0.5
+                    + Math.sin(t * 2.3) * amplitude * 0.3
+                    + Math.sin(t * 0.7) * amplitude * 0.2;
+
+            vqeCtx.beginPath();
+            vqeCtx.arc(currentX, currentY, 10, 0, Math.PI * 2);
+            vqeCtx.fillStyle = 'white';
+            vqeCtx.fill();
+            vqeCtx.shadowColor = 'white';
+            vqeCtx.shadowBlur = 15;
+            vqeCtx.fill();
+            vqeCtx.shadowBlur = 0;
+
+            // Labels
+            vqeCtx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            vqeCtx.font = '12px JetBrains Mono';
+            vqeCtx.fillText('Energy', 10, 20);
+            vqeCtx.fillText('Parameter θ', vqeCanvas.width - 80, vqeCanvas.height - 10);
+
+            if (!vqeOptimizing) {
+                vqeCtx.fillText('Global Minimum', vqeCanvas.width * 0.62 - 40, vqeCanvas.height - 30);
+            }
+
+            vqePhase += 0.02;
+        }
+
+        function runVQE() {
+            if (vqeOptimizing) return;
+            vqeOptimizing = true;
+            vqePosition = Math.random() * 0.3;
+            vqeHistory = [vqePosition];
+
+            const targetPosition = 0.625; // Global minimum position
+            const steps = 30;
+            let step = 0;
+
+            const interval = setInterval(() => {
+                // Gradient descent with some noise (simulating quantum measurements)
+                const gradient = Math.cos(vqePosition * Math.PI * 4) * 0.5
+                                + Math.cos(vqePosition * Math.PI * 4 * 2.3) * 0.3 * 2.3;
+                const noise = (Math.random() - 0.5) * 0.02;
+                vqePosition -= (gradient * 0.02 + noise);
+                vqePosition = Math.max(0, Math.min(1, vqePosition));
+                vqeHistory.push(vqePosition);
+
+                step++;
+                if (step >= steps || Math.abs(vqePosition - targetPosition) < 0.02) {
+                    vqeOptimizing = false;
+                    clearInterval(interval);
+                }
+            }, 150);
+        }
+
+        // Animation loops for QML
+        function animateQML() {
+            drawQNN();
+            drawKernel();
+            drawVQE();
+            requestAnimationFrame(animateQML);
+        }
+
+        animateQML();
+    </script>
+</body>
+</html>
